@@ -40,10 +40,6 @@ body .nav::before {
   backdrop-filter:blur(8px) saturate(150%);
   transition:none;
 }
-body .nav.lens-ready::before {
-  -webkit-backdrop-filter:blur(2px) url(#nav-glass-filter) saturate(150%);
-  backdrop-filter:blur(2px) url(#nav-glass-filter) saturate(150%);
-}
 body .nav::after {
   display:block;
   z-index:-1;
@@ -179,7 +175,7 @@ body .nav > nav .nav-github:active { transform:scale(.96); }
   overflow:hidden;
   pointer-events:none;
   background:
-    radial-gradient(ellipse at var(--light-x, 78%) var(--light-y, 30%), rgb(111 135 154 / 8%), transparent 54%),
+    radial-gradient(ellipse at 78% 30%, rgb(111 135 154 / 8%), transparent 54%),
     radial-gradient(ellipse at 0% 100%, rgb(142 130 112 / 3%), transparent 50%);
 }
 .ios-glass-backdrop::before, .ios-glass-backdrop::after {

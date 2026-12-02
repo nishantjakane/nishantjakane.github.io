@@ -2,90 +2,109 @@ document.getElementById("year").textContent = new Date().getFullYear();
 
 const observer = new IntersectionObserver((entries) => {
   entries.forEach((entry) => {
-    if (entry.isIntersecting) entry.target.classList.add("is-visible");
+    if (!entry.isIntersecting) return;
+    entry.target.classList.add("is-visible");
+    observer.unobserve(entry.target);
   });
 }, { threshold: 0.16 });
 
 document.querySelectorAll(".project, .skills, .statement, .contact").forEach((element) => observer.observe(element));
 
 const glassNav = document.querySelector(".nav");
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const glassPreview = document.getElementById("nav-glass-preview");
 if (glassPreview && new URLSearchParams(window.location.search).get("glass") === "classic") {
   glassPreview.disabled = true;
 }
 
-// A rounded lens normal map bends the backdrop at the rim, leaving its centre clear.
-// Separate RGB sampling distances produce chromatic dispersion on real content.
-let lensWidth = 0;
-let lensHeight = 0;
-function updateGlassLens() {
-  const width = Math.round(glassNav.clientWidth);
-  const height = Math.round(glassNav.clientHeight);
-  if (!width || !height) return;
-  if (width === lensWidth && height === lensHeight) return;
+/* Optics reference: https://github.com/iyinchao/liquid-glass-studio
+ * The Studio shader uses the rim distance and surface normal to refract
+ * individual color channels. Here the stationary lens is baked into a map
+ * so the browser can apply it directly to the live HTML backdrop.
+ */
+(() => {
+  const nav = glassNav;
+  const filter = document.getElementById("nav-glass-filter");
+  const image = document.getElementById("nav-refraction-map");
+  const svgBackdrop = window.CSS && CSS.supports("backdrop-filter", "url(#nav-glass-filter)");
+  if (!filter || !image || !svgBackdrop || !window.ResizeObserver || glassPreview?.disabled) return;
 
   const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  const context = canvas.getContext("2d");
-  if (!context) return;
-  const map = context.createImageData(width, height);
-  const radius = height / 2;
-  const bevel = Math.min(33, radius * 0.86);
-  const refractionScale = Number(document.querySelector("#nav-glass-filter feDisplacementMap").getAttribute("scale"));
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
 
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const dx = x + 0.5 - width / 2;
-      const dy = y + 0.5 - height / 2;
-      const nearestX = Math.max(-(width / 2 - radius), Math.min(width / 2 - radius, dx));
-      const normalX = dx - nearestX;
-      const length = Math.hypot(normalX, dy);
-      const distance = radius - length;
-      const t = Math.max(0, Math.min(1, distance / bevel));
-      // Approximate a curved glass-air interface (refractive index 1.46).
-      // Taper the optical thickness to zero at both ends of the bevel so
-      // stronger bending never reproduces a second silhouette at the edge.
-      const slope = (1 - t) * 1.5;
-      const incident = slope / Math.sqrt(1 + slope * slope);
-      const refracted = incident / 1.46;
-      const opticalShift = (incident - refracted) / Math.sqrt(1 - refracted * refracted);
-      const rim = distance > 0 && distance < bevel ? opticalShift * Math.sin(Math.PI * t) ** 2 * 2.8 : 0;
-      const body = distance > 0 ? 0.06 * Math.sin(Math.PI * Math.min(1, length / radius)) : 0;
-      // Keep every displaced sample inside the rounded lens. This allows a
-      // deeper bevel without sampling its silhouette into a duplicate outline.
-      const travel = Math.max(0, distance - 1) * 0.85;
-      const bend = travel > 0 ? 2 * travel / refractionScale * Math.tanh((rim + body) * refractionScale / (2 * travel)) : 0;
-      const offset = (y * width + x) * 4;
-      map.data[offset] = Math.round(128 + (length ? normalX / length : 0) * bend * 127);
-      map.data[offset + 1] = Math.round(128 + (length ? dy / length : 0) * bend * 127);
-      map.data[offset + 2] = 128;
-      map.data[offset + 3] = 255;
+  // All channels use one normal field. Slightly different sample distances
+  // split existing light at a contrast boundary, even without pointer input.
+  const glassIndex = 1.47;
+  const edgeDistance = 14;
+  const maxShift = 13;
+  const channels = [1.12, 1, .86];
+  filter.querySelectorAll("feDisplacementMap").forEach((node, i) => {
+    node.setAttribute("scale", 2 * maxShift * channels[i]);
+  });
+
+  // The same bevel profile applies to every pixel and every viewport.
+  const angleLimit = Math.acos(.18);
+  const shiftLimit = Math.tan(angleLimit - Math.asin(Math.sin(angleLimit) / glassIndex));
+  const profile = Array.from({length: 65}, (_, i) => {
+    const t = i / 64;
+    const angle = Math.min(angleLimit, Math.acos(t));
+    const ray = Math.asin(Math.sin(angle) / glassIndex);
+    return -Math.tan(angle - ray) * (1 - t * t) / shiftLimit;
+  });
+
+  let previousWidth = 0;
+  let previousHeight = 0;
+
+  function paintLens(width, height) {
+    if (!width || !height || (width === previousWidth && height === previousHeight)) return;
+    previousWidth = width;
+    previousHeight = height;
+
+    // One map texel per two CSS pixels is enough for the smooth bevel.
+    // Using an odd grid puts a real neutral texel at each symmetry axis.
+    canvas.width = Math.ceil(width / 4) * 2 + 1;
+    canvas.height = Math.ceil(height / 4) * 2 + 1;
+    const map = ctx.createImageData(canvas.width, canvas.height);
+    const r = height / 2;
+    const straight = Math.max(0, width / 2 - r);
+
+    // A circular bevel supplies a surface angle for each depth into the rim.
+    // Snell's law converts that angle into an inward offset on the backdrop.
+    for (let y = 0; y < canvas.height; y++) {
+      const dy = (y + .5) * height / canvas.height - r;
+      for (let x = 0; x < canvas.width; x++) {
+        const px = (x + .5) * width / canvas.width - width / 2;
+        const dx = px - Math.max(-straight, Math.min(straight, px));
+        const length = Math.hypot(dx, dy);
+        const depth = r - length;
+        let shift = 0;
+        if (length > 0 && depth < edgeDistance) {
+          const sample = Math.max(0, depth) * 64 / edgeDistance;
+          const index = Math.floor(sample);
+          shift = (profile[index] + (profile[index + 1] - profile[index]) * (sample - index)) / length;
+        }
+
+        const at = (y * canvas.width + x) * 4;
+        map.data[at] = Math.round(127.5 * (1 + dx * shift));
+        map.data[at + 1] = Math.round(127.5 * (1 + dy * shift));
+        map.data[at + 3] = 255;
+      }
     }
+    ctx.putImageData(map, 0, 0);
+    filter.setAttribute("width", width);
+    filter.setAttribute("height", height);
+    image.setAttribute("width", width);
+    image.setAttribute("height", height);
+    image.setAttribute("href", canvas.toDataURL("image/png"));
+    nav.classList.add("lens-ready");
   }
 
-  context.putImageData(map, 0, 0);
-  const filter = document.getElementById("nav-glass-filter");
-  const lens = document.getElementById("nav-refraction-map");
-  for (const element of [filter, lens]) {
-    element.setAttribute("x", "0");
-    element.setAttribute("y", "0");
-    element.setAttribute("width", width);
-    element.setAttribute("height", height);
-  }
-  lens.setAttribute("href", canvas.toDataURL());
-  lensWidth = width;
-  lensHeight = height;
-  glassNav.classList.add("lens-ready");
-}
-
-if ("ResizeObserver" in window) {
-  new ResizeObserver(updateGlassLens).observe(glassNav);
-} else {
-  window.addEventListener("resize", updateGlassLens);
-}
-updateGlassLens();
+  const observer = new ResizeObserver(([entry]) => {
+    const size = entry.borderBoxSize?.[0];
+    paintLens(Math.round(size?.inlineSize ?? nav.offsetWidth), Math.round(size?.blockSize ?? nav.offsetHeight));
+  });
+  observer.observe(nav, {box: "border-box"});
+})();
 
 // One moving lens keeps the link hit areas still, even during fast pointer sweeps.
 const hoverLens = document.createElement("span");
@@ -139,16 +158,3 @@ if ("ResizeObserver" in window) {
   hoverResize.observe(glassNav);
   navLinks.forEach((link) => hoverResize.observe(link));
 }
-
-glassNav.addEventListener("pointermove", (event) => {
-  if (reducedMotion.matches || event.pointerType === "touch") return;
-  const bounds = glassNav.getBoundingClientRect();
-  glassNav.style.setProperty("--glass-light", "1");
-  glassNav.style.setProperty("--glass-x", `${event.clientX - bounds.left}px`);
-  glassNav.style.setProperty("--glass-y", `${event.clientY - bounds.top}px`);
-});
-
-glassNav.addEventListener("pointerleave", () => {
-  hoveredLink = null;
-  positionHoverLens();
-});

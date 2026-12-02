@@ -35,18 +35,19 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500;600&family=Unbounded:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=4" />
-    <link id="nav-glass-preview" rel="stylesheet" href="navbar-glass-preview.css?v=6" />
+    <link rel="stylesheet" href="styles.css?v=5" />
+    <link id="nav-glass-preview" rel="stylesheet" href="navbar-glass-preview.css?v=7" />
     <link rel="stylesheet" href="glass-controls.css?v=5" />
     <link rel="stylesheet" href="glass-surfaces.css?v=1" />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Pixelify+Sans:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700&amp;display=swap&amp;text=Nishant%20Jakane." rel="stylesheet" />
     <link rel="stylesheet" href="retro-glass.css?v=1" />
     <link rel="stylesheet" href="dark-mode.css?v=2" />
     <link rel="stylesheet" href="ambient-background.css?v=2" />
     <link rel="stylesheet" href="skills-glass.css?v=1" />
     <link rel="stylesheet" href="portfolio-effects.css?v=5" />
-    <link rel="stylesheet" href="ascii-revamp.css?v=7" />
+    <link rel="stylesheet" href="ascii-revamp.css?v=9" />
     <link rel="stylesheet" href="terminal-cards.css?v=14" />
     <script type="application/ld+json">
       {
@@ -75,17 +76,17 @@
   <body>
     <svg class="glass-filter" aria-hidden="true" focusable="false">
       <defs>
-        <filter id="nav-glass-filter" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse">
-          <feImage id="nav-refraction-map" preserveAspectRatio="none" result="lens" />
-          <feDisplacementMap in="SourceGraphic" in2="lens" scale="70" xChannelSelector="R" yChannelSelector="G" result="red-shift" />
-          <feColorMatrix in="red-shift" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red" />
-          <feDisplacementMap in="SourceGraphic" in2="lens" scale="62" xChannelSelector="R" yChannelSelector="G" result="green-shift" />
-          <feColorMatrix in="green-shift" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="green" />
-          <feDisplacementMap in="SourceGraphic" in2="lens" scale="54" xChannelSelector="R" yChannelSelector="G" result="blue-shift" />
-          <feColorMatrix in="blue-shift" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="blue" />
-          <feBlend in="red" in2="green" mode="screen" result="yellow" />
-          <feBlend in="yellow" in2="blue" mode="screen" />
-          <feGaussianBlur stdDeviation=".35" />
+        <filter id="nav-glass-filter" x="0" y="0" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+          <feGaussianBlur in="SourceGraphic" stdDeviation=".55" edgeMode="duplicate" result="backdrop" />
+          <feImage id="nav-refraction-map" x="0" y="0" preserveAspectRatio="none" result="normals" />
+          <feDisplacementMap in="backdrop" in2="normals" scale="0" xChannelSelector="R" yChannelSelector="G" result="red-ray" />
+          <feColorMatrix in="red-ray" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red" />
+          <feDisplacementMap in="backdrop" in2="normals" scale="0" xChannelSelector="R" yChannelSelector="G" result="green-ray" />
+          <feColorMatrix in="green-ray" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="green" />
+          <feDisplacementMap in="backdrop" in2="normals" scale="0" xChannelSelector="R" yChannelSelector="G" result="blue-ray" />
+          <feColorMatrix in="blue-ray" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="blue" />
+          <feBlend in="red" in2="green" mode="screen" result="red-green" />
+          <feBlend in="red-green" in2="blue" mode="screen" />
         </filter>
       </defs>
     </svg>
@@ -109,18 +110,10 @@
       <section class="hero container">
         <div class="hero-layout">
         <div class="hero-intro">
-        <h1 class="ascii-name"><span class="sr-only">Nishant Jakane.</span><span class="ascii-name__art" aria-hidden="true"><span class="ascii-name__word" style="--type-delay:0s;--type-steps:7"><span class="ascii-name__ink">███╗   ██╗██╗███████╗██╗  ██╗ █████╗ ███╗   ██╗████████╗
-████╗  ██║██║██╔════╝██║  ██║██╔══██╗████╗  ██║╚══██╔══╝
-██╔██╗ ██║██║███████╗███████║███████║██╔██╗ ██║   ██║
-██║╚██╗██║██║╚════██║██╔══██║██╔══██║██║╚██╗██║   ██║
-██║ ╚████║██║███████║██║  ██║██║  ██║██║ ╚████║   ██║
-╚═╝  ╚═══╝╚═╝╚══════╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═══╝   ╚═╝</span></span>
-<span class="ascii-name__word" style="--type-delay:1.05s;--type-steps:6"><span class="ascii-name__ink">     ██╗ █████╗ ██╗  ██╗ █████╗ ███╗   ██╗███████╗
-     ██║██╔══██╗██║ ██╔╝██╔══██╗████╗  ██║██╔════╝
-     ██║███████║█████╔╝ ███████║██╔██╗ ██║█████╗
-██   ██║██╔══██║██╔═██╗ ██╔══██║██║╚██╗██║██╔══╝
-╚█████╔╝██║  ██║██║  ██╗██║  ██║██║ ╚████║███████╗
- ╚════╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═══╝╚══════╝</span></span></span></h1>
+        <h1 class="hero-name">
+          <span class="glass-heading__word">Nishant</span>
+          <span class="glass-heading__word">Jakane.</span>
+        </h1>
         <p class="hero-copy">Student at PES University, Bengaluru. Building software to understand finance, systems, and machine learning.</p>
         <div class="hero-actions">
           <div class="fx-layer">
@@ -136,11 +129,16 @@
         </div>
         </div>
         <aside class="identity-terminal" aria-label="A quick introduction">
-          <div class="identity-terminal__bar">~/nishant</div>
-          <p class="ascii-command"><span>~ $</span> whoami</p>
-          <p>Student developer<br /><span class="identity-muted">PES University, Bangalore</span></p>
-          <p class="ascii-command"><span>~ $</span> ls interests/</p>
-          <ul class="ascii-tree"><li>finance/</li><li>software-systems/</li><li>machine-learning/</li></ul>
+          <div class="identity-terminal__bar">
+            <span>~/nishant</span>
+            <button class="identity-terminal__replay" type="button" title="Replay commands" aria-label="Replay commands" hidden><span aria-hidden="true">↻</span></button>
+          </div>
+          <div class="identity-terminal__body">
+            <p class="ascii-command"><span>~ $</span> <code>whoami</code></p>
+            <p class="identity-terminal__output">Student<br /><span class="identity-muted">PES University, Bangalore</span></p>
+            <p class="ascii-command"><span>~ $</span> <code>ls interests/</code></p>
+            <ul class="identity-terminal__interests identity-terminal__output" role="list"><li>finance/</li><li>software-systems/</li><li>machine-learning/</li></ul>
+          </div>
         </aside>
         </div>
       </section>
@@ -161,7 +159,7 @@
                     <li>The OrderBook estimates about <strong>~100k-150k orders/sec</strong></li>
                   </ul>
                   <div class="tech-stack" aria-label="Technologies: C++">
-                <span class="tech"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/cplusplus/cplusplus-original.svg" alt="" /> C++</span>
+                <span class="tech"><img loading="lazy" decoding="async" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/cplusplus/cplusplus-original.svg" alt="" /> C++</span>
               </div>
                   <a href="https://github.com/nishantjakane/orderbook-engine/blob/main/README.md" target="_blank" rel="noreferrer">Full README ↗</a>
                 </div>
@@ -201,7 +199,7 @@
                     <li>Reusable components avoid rebuilding execution and accounting for each strategy. Still in development, with a focus on transparent trade handling and portfolio calculations.</li>
                   </ul>
                   <div class="tech-stack" aria-label="Technologies: Python">
-                <span class="tech"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" alt="" /> Python</span>
+                <span class="tech"><img loading="lazy" decoding="async" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" alt="" /> Python</span>
               </div>
                   <a href="https://github.com/nishantjakane/backtestkit/blob/main/README.md" target="_blank" rel="noreferrer">Full README ↗</a>
                 </div>
@@ -234,8 +232,8 @@
                     <li>Neither approach produced a competitive engine. Archived as a record of what I learned about supervised-learning limits.</li>
                   </ul>
                   <div class="tech-stack" aria-label="Technologies: Python and TensorFlow">
-                <span class="tech"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" alt="" /> Python</span>
-                <span class="tech"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tensorflow/tensorflow-original.svg" alt="" /> TensorFlow</span>
+                <span class="tech"><img loading="lazy" decoding="async" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" alt="" /> Python</span>
+                <span class="tech"><img loading="lazy" decoding="async" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tensorflow/tensorflow-original.svg" alt="" /> TensorFlow</span>
               </div>
                   <a href="https://github.com/nishantjakane/cnn-chess-engine/blob/main/README.md" target="_blank" rel="noreferrer">Full README ↗</a>
                 </div>
@@ -275,7 +273,7 @@
                     <li>The accompanying website reached <strong>20,000+</strong> visitors; rank predictions were compared with other public predictors.</li>
                   </ul>
                   <div class="tech-stack" aria-label="Technologies: Python and data analysis">
-                <span class="tech"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" alt="" /> Python</span>
+                <span class="tech"><img loading="lazy" decoding="async" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" alt="" /> Python</span>
                 <span class="tech">Data analysis</span>
               </div>
                   <a href="https://github.com/nishantjakane/kcetanswerkey/blob/main/README.md" target="_blank" rel="noreferrer">Full README ↗</a>
@@ -312,7 +310,7 @@
         <div class="skills-layout">
           <h2 class="glass-heading"><span class="glass-heading__word">Skills</span></h2>
           <div class="skill-groups">
-            <div class="skill-group"><p>Languages</p><span class="skill-tech"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" alt="" />Python</span><span class="skill-tech"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/cplusplus/cplusplus-original.svg" alt="" />C++</span><span class="skill-tech"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg" alt="" />HTML</span><span class="skill-tech"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/css3/css3-original.svg" alt="" />CSS</span></div>
+            <div class="skill-group"><p>Languages</p><span class="skill-tech"><img loading="lazy" decoding="async" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" alt="" />Python</span><span class="skill-tech"><img loading="lazy" decoding="async" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/cplusplus/cplusplus-original.svg" alt="" />C++</span><span class="skill-tech"><img loading="lazy" decoding="async" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg" alt="" />HTML</span><span class="skill-tech"><img loading="lazy" decoding="async" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/css3/css3-original.svg" alt="" />CSS</span></div>
             <div class="skill-group"><p>Areas of interest</p><span>Financial technology</span><span>Machine learning</span><span>Software systems</span></div>
             <div class="skill-group"><p>Currently exploring</p><span>Neural networks</span><span>Competitive programming</span></div>
           </div>
@@ -339,12 +337,12 @@
       </div>
       <div class="terminal-footer__bottom"><span>© <span id="year"></span> Nishant Jakane</span></div>
     </footer>
-    <script src="script.js?v=7"></script>
-    <script src="background-glass.js?v=2"></script>
+    <script src="script.js?v=8"></script>
+    <script src="background-glass.js?v=3"></script>
     <script src="ambient-background.js?v=2"></script>
     <script src="skills-glass.js?v=1"></script>
     <script src="portfolio-effects.js?v=3"></script>
-    <script src="ascii-ui.js?v=2"></script>
+    <script src="ascii-ui.js?v=3"></script>
     <script src="glass-hover.js?v=2"></script>
     <script src="terminal-ascii.js?v=1"></script>
   </body>

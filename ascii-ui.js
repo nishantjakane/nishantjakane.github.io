@@ -1,32 +1,36 @@
 (() => {
   const root = document.documentElement;
   const motion = matchMedia("(prefers-reduced-motion:reduce)");
-  const name = document.querySelector(".ascii-name");
-  // Reveal the full FIGlet glyphs in two passes, with no layout shift or repeated speech.
-  document.fonts.ready.then(() => {
-    if (!name || motion.matches) return;
-    const begin = () => name.classList.add("is-typing");
-    if (!("IntersectionObserver" in window)) { begin(); return; }
-    const arrival = new IntersectionObserver(entries => {
-      if (!entries.some(entry => entry.isIntersecting)) return;
-      begin();
-      arrival.disconnect();
-    }, {threshold:.25});
-    arrival.observe(name);
-  });
-  motion.addEventListener("change", () => {
-    if (motion.matches) name?.classList.remove("is-typing");
-  });
+  const terminal = document.querySelector(".identity-terminal");
+  const replay = terminal?.querySelector(".identity-terminal__replay");
 
   // Each card and section arrives once; translate composes with glass-button transforms.
   const arrivals = [...document.querySelectorAll(
-    ".project, .section-heading, .skills > .kicker, .skills-layout > h2, .skill-group, .about > .kicker, .about > .ascii-command, .statement, .contact > .kicker, .contact > .ascii-command, .contact > h2, .contact > .email"
+    ".identity-terminal, .project, .section-heading, .skills > .kicker, .skills-layout > h2, .skill-group, .about > .kicker, .about > .ascii-command, .statement, .contact > .kicker, .contact > .ascii-command, .contact > h2, .contact > .email"
   )];
   const running = new Set();
   let entranceObserver;
+  function playTerminal() {
+    if (!terminal || motion.matches) return;
+    terminal.querySelectorAll(".identity-terminal__body > *").forEach((line, index) => {
+      line.getAnimations().forEach(animation => animation.cancel());
+      const animation = line.animate([
+        {opacity:0.18, translate:"0 4px"}, {opacity:1, translate:"0 0"}
+      ], {duration:240, delay:index * 150, easing:"ease-out", fill:"backwards"});
+      running.add(animation);
+      animation.oncancel = animation.onfinish = () => running.delete(animation);
+    });
+  }
+
+  if (replay && typeof terminal.animate === "function") {
+    replay.hidden = false;
+    replay.addEventListener("click", playTerminal);
+  }
+
   function reveal(target) {
     target.classList.add("has-arrived");
     if (motion.matches) return;
+    if (target === terminal) { playTerminal(); return; }
     const children = target.matches(".project")
       ? [...target.querySelectorAll(":scope > .project-index, :scope > .project-body, :scope > .project-link")]
       : [target];

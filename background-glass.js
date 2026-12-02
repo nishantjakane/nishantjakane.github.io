@@ -31,15 +31,13 @@
     y += (targetY - y) * 0.09;
     backdrop.style.setProperty("--pan-x", x.toFixed(2) + "px");
     backdrop.style.setProperty("--pan-y", y.toFixed(2) + "px");
-    backdrop.style.setProperty("--light-x", (78 + x * 0.45).toFixed(2) + "%");
-    backdrop.style.setProperty("--light-y", (30 + y * 0.7).toFixed(2) + "%");
     if (Math.hypot(targetX - x, targetY - y) > 0.05) frame = requestAnimationFrame(paint);
   }
   function reset() {
     cancelAnimationFrame(frame);
     frame = 0;
     x = y = targetX = targetY = 0;
-    for (const name of ["--pan-x", "--pan-y", "--light-x", "--light-y"]) backdrop.style.removeProperty(name);
+    for (const name of ["--pan-x", "--pan-y"]) backdrop.style.removeProperty(name);
   }
   window.addEventListener("pointermove", event => {
     if (event.pointerType !== "mouse" || motion.matches || !mouse.matches || document.hidden) return;
